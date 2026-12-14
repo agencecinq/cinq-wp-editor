@@ -5,8 +5,9 @@ the left, the real page in the middle, the settings of the selected block on the
 title and the page updates before your eyes. The fields of the page's template around the blocks,
 such as a hero, are edited there too, and published with them.
 
-> Status: 0.2.0, in production on [agencecinq.com](https://www.agencecinq.com) since November 2026.
-> It runs end to end on the Agence CINQ theme.
+> Status: in production on [agencecinq.com](https://www.agencecinq.com) since November 2026. It
+> runs end to end on the Agence CINQ theme. The current version is the
+> [latest release](https://github.com/agencecinq/cinq-wp-editor/releases/latest).
 
 Our sites are made of ACF blocks: a `blocks` flexible content field. In the classic admin, the
 client edits a stack of collapsed forms without seeing the result, then clicks « Preview » in
