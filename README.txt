@@ -66,6 +66,9 @@ Run `composer install`, then `composer lint` (phpcs) or `composer lint:fix` (php
 
 == Changelog ==
 
+= 0.3.5 =
+* Labels, instructions and choices show as the edit screen shows them: the entities a theme writes in its translations, such as `d&rsquo;action` or `&nbsp;`, become their characters instead of showing as typed.
+
 = 0.3.4 =
 * A repeater is spaced from the fields around it, as fields and groups are: its legend no longer sits against the field above, nor the field below against its add button.
 
