@@ -68,6 +68,22 @@ final class Model {
 	);
 
 	/**
+	 * Keys of an ACF field definition that hold text the editor shows.
+	 *
+	 * @var array<int, string>
+	 */
+	private const TEXT_KEYS = array(
+		'label',
+		'instructions',
+		'placeholder',
+		'button_label',
+		'ui_on_text',
+		'ui_off_text',
+		'prepend',
+		'append',
+	);
+
+	/**
 	 * Returns the zone of a post, or an error when it has none.
 	 *
 	 * @param WP_Post $post Post.
@@ -146,7 +162,7 @@ final class Model {
 
 			$out[] = array(
 				'name'        => (string) $name,
-				'label'       => (string) ( $layout['label'] ?? $name ),
+				'label'       => self::text( $layout['label'] ?? $name ),
 				'description' => $annotation['description'],
 				'guidance'    => $annotation['guidance'],
 				'offered'     => isset( $offered[ $name ] ),
@@ -178,7 +194,7 @@ final class Model {
 		return array_map(
 			static fn( array $group ): array => array(
 				'key'    => $group['key'],
-				'title'  => $group['title'],
+				'title'  => self::text( $group['title'] ),
 				'fields' => self::fields( $group['fields'] ),
 			),
 			$sections->groups
@@ -261,7 +277,7 @@ final class Model {
 			if ( in_array( $name, $allowed, true ) && in_array( $name, array( 'dashicons', 'media_library', 'url' ), true ) ) {
 				$out[] = array(
 					'name'  => (string) $name,
-					'label' => wp_strip_all_tags( (string) $label ),
+					'label' => self::text( $label ),
 				);
 			}
 		}
@@ -288,7 +304,7 @@ final class Model {
 				$out[] = array(
 					'id'    => $link,
 					/* translators: %s: Post type name. */
-					'title' => sprintf( __( 'Archive: %s', 'cinq-wp-editor' ), $object->labels->name ),
+					'title' => sprintf( __( 'Archive: %s', 'cinq-wp-editor' ), self::text( $object->labels->name ) ),
 				);
 			}
 		}
@@ -317,8 +333,12 @@ final class Model {
 				$kept['type'] = 'group';
 			}
 
-			if ( isset( $kept['instructions'] ) ) {
-				$kept['instructions'] = wp_strip_all_tags( (string) $kept['instructions'] );
+			foreach ( array_intersect_key( $kept, array_flip( self::TEXT_KEYS ) ) as $key => $value ) {
+				$kept[ $key ] = self::text( $value );
+			}
+
+			if ( isset( $kept['choices'] ) && is_array( $kept['choices'] ) ) {
+				$kept['choices'] = self::texts( $kept['choices'] );
 			}
 
 			if ( 'icon_picker' === ( $kept['type'] ?? '' ) ) {
@@ -339,7 +359,7 @@ final class Model {
 				foreach ( Zone::index_layouts( $field ) as $name => $layout ) {
 					$kept['layouts'][] = array(
 						'name'   => (string) $name,
-						'label'  => (string) ( $layout['label'] ?? $name ),
+						'label'  => self::text( $layout['label'] ?? $name ),
 						'fields' => self::fields( $layout['sub_fields'] ?? array() ),
 					);
 				}
@@ -349,5 +369,31 @@ final class Model {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Turns a text ACF or the theme wrote for its HTML screens into plain text
+	 * for the editor, which shows it as text: tags go, and entities, such as
+	 * the `&rsquo;` and `&nbsp;` of a translation, become their characters.
+	 *
+	 * @param mixed $value Text, possibly with tags and entities.
+	 * @return string
+	 */
+	private static function text( $value ): string {
+		return html_entity_decode( wp_strip_all_tags( (string) $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	}
+
+	/**
+	 * Turns the texts of a list of choices into plain text, keeping their
+	 * values, in groups of choices too.
+	 *
+	 * @param array<int|string, mixed> $choices Choices, by value.
+	 * @return array<int|string, mixed>
+	 */
+	private static function texts( array $choices ): array {
+		return array_map(
+			static fn( $choice ) => is_array( $choice ) ? self::texts( $choice ) : self::text( $choice ),
+			$choices
+		);
 	}
 }
